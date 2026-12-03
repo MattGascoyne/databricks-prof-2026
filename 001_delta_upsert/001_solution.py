@@ -1,4 +1,8 @@
 # Databricks notebook source
+spark.sql("select 1")
+
+# COMMAND ----------
+
 # MAGIC %sql
 # MAGIC CREATE CATALOG 2026_prof;
 # MAGIC CREATE SCHEMA 2026_prof.orders;
