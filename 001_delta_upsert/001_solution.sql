@@ -1,6 +1,12 @@
 -- Databricks notebook source
+-- MAGIC %python
+-- MAGIC spark.sql("SELECT 1")
+
+-- COMMAND ----------
+
 CREATE CATALOG 2026_prof;
 CREATE SCHEMA 2026_prof.orders;
+
 
 -- COMMAND ----------
 
@@ -22,9 +28,9 @@ drop table  2026_prof.orders.prof_001_orders
 
 -- COMMAND ----------
 
-
 CREATE TABLE 2026_prof.orders.prof_001_orders
 (order_id INT, status STRING, amount DECIMAL(10,2)    )
+
 
 -- COMMAND ----------
 
