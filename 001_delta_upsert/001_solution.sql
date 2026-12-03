@@ -10,20 +10,6 @@ CREATE SCHEMA 2026_prof.orders;
 
 -- COMMAND ----------
 
-CREATE OR REFRESH STREAMING TABLE orders_validated (
-  CONSTRAINT complete_order_id
-    EXPECT (order_id IS NOT NULL) ON VIOLATION FAIL UPDATE,
-  CONSTRAINT valid_amount
-    EXPECT (amount >= 0) ON VIOLATION DROP ROW,
-  CONSTRAINT valid_status
-    EXPECT (status IN ('NEW', 'PAID', 'CANCELLED')),
-  CONSTRAINT consistent_dates
-    EXPECT (order_date <= ship_date OR ship_date IS NULL)
-)
-AS SELECT * FROM STREAM(orders_raw);
-
--- COMMAND ----------
-
 drop table  2026_prof.orders.prof_001_orders
 
 -- COMMAND ----------
@@ -55,3 +41,52 @@ SELECT 1004, 'pending', 25.00) src
 ON targ.order_id = src.order_id
 WHEN MATCHED THEN UPDATE SET targ.status = src.status,  targ.amount = src.amount
 WHEN NOT MATCHED THEN INSERT *
+
+
+-- COMMAND ----------
+
+SELECT assert_true((SELECT COUNT(*) FROM 2026_prof.orders.prof_001_orders) = 4, 'Fail')
+
+-- COMMAND ----------
+
+SELECT assert_true(
+  COUNT(*) = 1
+  AND MAX(status) = 'paid'
+  AND MAX(amount) = 100.00,
+  'Order 1001 is missing, duplicated, or incorrect'
+)
+FROM 2026_prof.orders.prof_001_orders
+WHERE order_id = 1001;
+
+-- COMMAND ----------
+
+SELECT assert_true(
+  COUNT(*) = 1
+  AND MAX(status) = 'pending'
+  AND MAX(amount) = 25.00,
+  'Order 1004 is missing, duplicated, or incorrect'
+)
+FROM 2026_prof.orders.prof_001_orders
+WHERE order_id = 1004;
+
+-- COMMAND ----------
+
+SELECT assert_true(
+  COUNT(*) = 1
+  AND MAX(status) = 'paid'
+  AND MAX(amount) = 100.00,
+  'Order 1002 is missing, duplicated, or incorrect'
+)
+FROM 2026_prof.orders.prof_001_orders
+WHERE order_id = 1001;
+
+-- COMMAND ----------
+
+SELECT assert_true(
+  COUNT(*) = 1
+  AND MAX(status) = 'paid'
+  AND MAX(amount) = 50.00,
+  'Order 1004 is missing, duplicated, or incorrect'
+)
+FROM 2026_prof.orders.prof_001_orders
+WHERE order_id = 1003;
